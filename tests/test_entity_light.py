@@ -234,6 +234,22 @@ async def test_color_mode_color_temp_when_work_mode_reports_white_index(
     assert entity.color_mode == ColorMode.COLOR_TEMP
 
 
+async def test_color_mode_hs_in_white_mode_without_color_temp_dp(
+    hass: HomeAssistant,
+) -> None:
+    """A colour light with no colour-temperature DP stays HS in white mode.
+
+    The HG028/hygger lights report work_mode white (index 0) but have no
+    temp DP. HA only knows the HS mode for them, so reporting BRIGHTNESS
+    would raise "set to unsupported color mode brightness" on every update.
+    """
+    device, coordinator, product = build_context(hass)
+    entity = _make_color_mode_entity(hass, device, coordinator, product)
+    add_dp(device, 2, TuyaBLEDataPointType.DT_ENUM, 0)
+    add_dp(device, 5, TuyaBLEDataPointType.DT_STRING, "0000000001f4")
+    assert entity.color_mode == ColorMode.HS
+
+
 async def test_work_mode_write_rejects_a_mode_outside_the_standard_table(
     hass: HomeAssistant,
 ) -> None:

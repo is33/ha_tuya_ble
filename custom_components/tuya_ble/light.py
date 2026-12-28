@@ -268,6 +268,12 @@ class TuyaBLELight(TuyaBLEEntity, LightEntity):
                 return ColorMode.HS
         if self._mapping.color_temp_dp_id != 0:
             return ColorMode.COLOR_TEMP
+        if self._mapping.color_data_dp_id != 0:
+            # No colour-temperature DP to hand a white work mode to: the
+            # colour entity is the only mode HA knows for this light, and
+            # white is simply saturation 0 on it. Reporting BRIGHTNESS here
+            # would be a mode the entity never declared.
+            return ColorMode.HS
         if self._mapping.brightness_dp_id != 0:
             return ColorMode.BRIGHTNESS
         return ColorMode.ONOFF
